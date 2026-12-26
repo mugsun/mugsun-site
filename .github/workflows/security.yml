@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 # 定时扫描单独一组且不取消，不会因 cancelled() 误触发 notify 开 issue；
-# main 按 SHA 分组不取消（ci-checklist 3.17），其他分支取消旧运行。
+# main 按 SHA 分组不取消，其他分支取消旧运行。
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'schedule' && 'schedule-' || '' }}${{ github.ref }}${{ github.ref == 'refs/heads/main' && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.event_name != 'schedule' && github.ref != 'refs/heads/main' }}
@@ -62,7 +62,7 @@ jobs:
           gh label create "$label" --color B60205 --description "每日安全扫描失败告警" --force
           num=$(gh issue list --state open --label "$label" --json number,title \
             --jq "map(select(.title == \"$title\")) | .[0].number // empty")
-          body="每日安全扫描失败或被取消，请开源维护官查看：$RUN_URL"
+          body="每日安全扫描失败或被取消，请维护者及时查看：$RUN_URL"
           if [ -n "$num" ]; then
             gh issue comment "$num" --body "$body"
           else
