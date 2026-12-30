@@ -1,6 +1,6 @@
 # AGENTS.md — mugsun-site
 
-本仓库用于维护 `mugsun.com` 静态跳转入口（重定向至 `https://docs.mugsun.com/`）。
+本仓库用于维护 `mugsun.com` 静态跳转入口（重定向至 `https://mugsun.com/`）。
 
 ## 开发与合入约定
 
