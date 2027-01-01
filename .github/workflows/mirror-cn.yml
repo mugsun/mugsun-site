@@ -37,9 +37,14 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
-          if [ -z "${MIRROR_TOKEN}" ]; then
+          if [[ -z "${MIRROR_TOKEN//[[:space:]]/}" ]]; then
             echo "::notice::GITEE_MIRROR_TOKEN not configured; skipping Gitee mirror"
             exit 0
+          fi
+          python3 scripts/mask-mirror.py --register
+          if [[ "$MIRROR_TOKEN" == *[$'\r\n']* ]]; then
+            echo "::error::Git AskPass requires a single-line mirror token"
+            exit 1
           fi
           ASKPASS="$(mktemp "$RUNNER_TEMP/git-askpass-XXXXXX")"
           trap 'rm -f "$ASKPASS"' EXIT
@@ -54,9 +59,9 @@ jobs:
           export GIT_ASKPASS="$ASKPASS"
           export GIT_TERMINAL_PROMPT=0
           REMOTE_URL="https://${MIRROR_HOST}/${MIRROR_ORG}/${REPO_NAME}.git"
-          git push --force "$REMOTE_URL" \
+          git push --no-follow-tags "$REMOTE_URL" \
             "refs/remotes/origin/main:refs/heads/main" \
-            "refs/tags/*:refs/tags/*" 2>&1 | sed "s|${MIRROR_TOKEN}|***|g"
+            "refs/tags/v*:refs/tags/v*" 2>&1 | python3 scripts/mask-mirror.py
 
       - name: Mirror to AtomGit
         env:
@@ -67,9 +72,14 @@ jobs:
           REPO_NAME: ${{ github.event.repository.name }}
         run: |
           set -euo pipefail
-          if [ -z "${MIRROR_TOKEN}" ]; then
+          if [[ -z "${MIRROR_TOKEN//[[:space:]]/}" ]]; then
             echo "::notice::ATOMGIT_MIRROR_TOKEN not configured; skipping AtomGit mirror"
             exit 0
+          fi
+          python3 scripts/mask-mirror.py --register
+          if [[ "$MIRROR_TOKEN" == *[$'\r\n']* ]]; then
+            echo "::error::Git AskPass requires a single-line mirror token"
+            exit 1
           fi
           ASKPASS="$(mktemp "$RUNNER_TEMP/git-askpass-XXXXXX")"
           trap 'rm -f "$ASKPASS"' EXIT
@@ -84,6 +94,6 @@ jobs:
           export GIT_ASKPASS="$ASKPASS"
           export GIT_TERMINAL_PROMPT=0
           REMOTE_URL="https://${MIRROR_HOST}/${MIRROR_ORG}/${REPO_NAME}.git"
-          git push --force "$REMOTE_URL" \
+          git push --no-follow-tags "$REMOTE_URL" \
             "refs/remotes/origin/main:refs/heads/main" \
-            "refs/tags/*:refs/tags/*" 2>&1 | sed "s|${MIRROR_TOKEN}|***|g"
+            "refs/tags/v*:refs/tags/v*" 2>&1 | python3 scripts/mask-mirror.py

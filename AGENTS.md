@@ -1,6 +1,7 @@
 # AGENTS.md — mugsun-site
 
-本仓库用于维护 `mugsun.com` 静态跳转入口（重定向至 `https://mugsun.com/`）。
+本仓库是早期 GitHub Pages 跳转入口的归档，仅保留历史跳转页与工作流基线。
+官网与文档由 `mugsun-docs` 发布到 `https://mugsun.com/`。请勿恢复 `CNAME`、将该域名绑定到本仓库或用本仓库覆盖生产站点。
 
 ## 开发与合入约定
 
